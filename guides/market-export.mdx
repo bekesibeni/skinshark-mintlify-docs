@@ -303,6 +303,20 @@ Reconnect and subscribe with `epoch` and `since` set to the last frame you
 applied to resume where you left off. If it keeps happening, switch to
 `msgpack` or narrow the subscription.
 
+### Pings
+
+The server pings every 30 seconds. A client answers a ping only once it has
+read everything sent before it, so read the socket continuously and do your
+processing elsewhere: a reader that blocks on processing answers late. After
+three pings in a row go unanswered, the server closes the socket with code
+`4010`:
+
+```json
+{ "key": "PONG_TIMEOUT", "epoch": "1761746400000", "seq": 18390 }
+```
+
+Resume the same way, from the last frame you applied.
+
 ## End to end
 
 ```ts
