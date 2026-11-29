@@ -49,7 +49,7 @@ Got an error.
 ├─ 503 MARKET_UNAVAILABLE / FX_RATE_UNAVAILABLE / MAINTENANCE_MODE
 │  └─ Retry once after 30s. If still failing, surface to user.
 │
-├─ 504 MARKET_TIMEOUT / PURCHASE_RETRY_TIMEOUT
+├─ 504 MARKET_TIMEOUT
 │  └─ Don't blind-retry. Reconcile by externalId — the operation may have completed.
 │
 ├─ 429 RATE_LIMITED
@@ -64,7 +64,7 @@ Got an error.
 ├─ 404 USER_NOT_FOUND / ORDER_NOT_FOUND / LISTING_NOT_FOUND
 │  └─ Don't retry. The thing doesn't exist.
 │
-├─ 409 PRICE_MISMATCH / IDEMPOTENCY_CONFLICT / EMAIL_TAKEN / TRADE_NOT_CANCELLABLE
+├─ 409 PRICE_MISMATCH / EMAIL_TAKEN / TRADE_NOT_CANCELLABLE
 │  └─ Reconcile, don't retry. Re-quote, look up by externalId, etc.
 │
 └─ Truly unknown state (your process crashed mid-call)
@@ -197,7 +197,6 @@ await withRetry(() =>
 | `PRICE_BELOW_MINIMUM` | Quick-buy `maxPrice` below current minimum. |
 | `TRADEURL_REQUIRED` | Sub-user has no primary Steam trade URL set. |
 | `TRADEURL_INVALID_TOKEN` | Trade URL invalid, expired, or inventory private. |
-| `TRADEURL_ESCROW` | Counterparty's account has trade hold enabled. |
 | `TRADE_NOT_CANCELLABLE` | Trade not in a cancellable state. |
 | `TRADE_CANCEL_TOO_SOON` | Trade must be ≥ 30 minutes old to cancel. |
 
@@ -206,7 +205,6 @@ await withRetry(() =>
 | Key | Cause |
 |---|---|
 | `IDEMPOTENCY_KEY_REQUIRED` | Header missing on `/fund`. |
-| `IDEMPOTENCY_CONFLICT` | Same key, different body — server returns the original transaction. |
 
 The full table is in [Errors](/reference/errors).
 

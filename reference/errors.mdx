@@ -84,7 +84,6 @@ Cross-cutting errors that any endpoint can return.
 
 | Code | Key | HTTP | Meaning |
 |---|---|---|---|
-| 1200 | `TWOFA_REQUIRED` | 401 | Login requires 2FA challenge completion. |
 | 1201 | `INVALID_2FA_CODE` | 422 | Bad TOTP / email / recovery code. |
 | 1202 | `TWOFA_ALREADY_ENABLED` | 409 | Cannot start TOTP setup; already enabled. |
 | 1203 | `TWOFA_NOT_ENABLED` | 422 | Operation requires 2FA, which isn't on. |
@@ -104,7 +103,6 @@ Cross-cutting errors that any endpoint can return.
 | 1303 | `ACCOUNT_LOCKED` | 403 | Temporarily locked (e.g. failed login bursts). |
 | 1304 | `EMAIL_NOT_VERIFIED` | 403 | Operation requires a verified email. |
 | 1305 | `API_KEY_IP_DENIED` | 403 | Source IP not on the key's allowlist. |
-| 1306 | `USER_NOT_OWNED` | 403 | Acting on a user that doesn't belong to your merchant. |
 | 1307 | `USER_NOT_FOUND` | 404 | Sub-user not owned by this merchant (or doesn't exist — same response, no enumeration). |
 | 1308 | `INVALID_INVITE` | 422 | Invite token bad/expired. |
 | 1309 | `INVITE_EMAIL_MISMATCH` | 422 | Invite is for a different email. |
@@ -127,13 +125,11 @@ Cross-cutting errors that any endpoint can return.
 | 1411 | `TRADEURL_ALREADY_ADDED` | 409 | Trade URL already saved. |
 | 1412 | `TRADEURL_NOT_FOUND` | 404 | Trade URL ID doesn't exist. |
 | 1413 | `TRADEURL_INVALID_TOKEN` | 422 | Trade URL invalid, expired, or inventory private. |
-| 1414 | `TRADEURL_ESCROW` | 422 | Account has trade hold (escrow) enabled. |
 | 1415 | `TRADEURL_STEAM_MISMATCH` | 422 | Trade URL doesn't belong to the Steam account linked to this user. |
 | 1416 | `TRADEURL_NOT_ALLOWED` | 422 | A trade URL can't be passed here — the user's saved trade URL is used. |
 | 1417 | `STEAM_ACCOUNT_REQUIRED` | 403 | Selling requires a linked Steam account. |
 | 1420 | `DISCORD_ALREADY_LINKED` | 409 | Account already linked to a Discord. |
 | 1421 | `DISCORD_NOT_LINKED` | 422 | Unlink called on an unlinked account. |
-| 1422 | `DISCORD_OAUTH_FAILED` | 502 | Discord OAuth handshake failed. |
 
 ## Wallet (1500–1522)
 
@@ -142,9 +138,7 @@ Cross-cutting errors that any endpoint can return.
 | 1500 | `INSUFFICIENT_BALANCE` | 422 | Wallet balance < required. |
 | 1501 | `WALLET_SUSPENDED` | 403 | Wallet is suspended (e.g. ledger drift). |
 | 1502 | `WALLET_NOT_FOUND` | 404 | Wallet doesn't exist for that user/type. |
-| 1503 | `INVALID_CURRENCY` | 422 | Currency value outside the supported set. |
 | 1504 | `INVALID_AMOUNT` | 422 | Amount ≤ 0 or wrong format. |
-| 1510 | `IDEMPOTENCY_CONFLICT` | 409 | Same `Idempotency-Key`, different request body. |
 | 1511 | `IDEMPOTENCY_KEY_REQUIRED` | 422 | `Idempotency-Key` header missing on `/fund`. |
 | 1522 | `FX_RATE_UNAVAILABLE` | 503 | FX rate unavailable — retry shortly. |
 
@@ -164,14 +158,11 @@ Self-hosted crypto deposit/withdrawal/transfer (EVM, Tron, Solana).
 | 1801 | `CRYPTO_CHAIN_NOT_SUPPORTED` | 422 | Chain not enabled. |
 | 1802 | `CRYPTO_CHAIN_PAUSED` | 503 | Admin paused the chain. |
 | 1803 | `CRYPTO_TOKEN_NOT_SUPPORTED` | 422 | Token not enabled on this chain. |
-| 1804 | `CRYPTO_ADDRESS_NOT_FOUND` | 404 | No deposit address generated for user yet. |
 | 1805 | `CRYPTO_MIN_AMOUNT` | 422 | Below minimum. |
 | 1806 | `CRYPTO_INVALID_DESTINATION` | 422 | Destination address invalid. |
 | 1807 | `CRYPTO_WITHDRAWAL_NOT_FOUND` | 404 | Withdrawal not found. |
 | 1808 | `CRYPTO_WITHDRAWAL_INVALID_STATE` | 422 | Withdrawal not in a valid state for this action. |
 | 1809 | `CRYPTO_WEBHOOK_INVALID` | 401 | Webhook signature bad. |
-| 1810 | `CRYPTO_SELF_TRANSFER` | 422 | Cannot transfer to your own wallet. |
-| 1811 | `CRYPTO_RECIPIENT_WALLET_MISSING` | 422 | Recipient has no wallet for this currency. |
 | 1829 | `CRYPTO_ADDRESS_LIMIT` | 409 | Your sub-users hold the maximum of open Solana deposit accounts. Idle ones close after a day; retry later. |
 
 ## Partner crypto payout custody (1820–1827)
@@ -213,7 +204,6 @@ Self-hosted crypto deposit/withdrawal/transfer (EVM, Tron, Solana).
 |---|---|---|---|
 | 2000 | `MARKET_UNAVAILABLE` | 503 | No marketplace workers healthy. Retry once after 30s. |
 | 2001 | `MARKET_TIMEOUT` | 504 | Marketplace worker did not respond in time. |
-| 2002 | `WORKER_LOW_BALANCE` | 503 | Marketplace worker has insufficient balance to settle. |
 | 2005 | `MARKET_DATA_NOT_ENABLED` | 403 | The [market export](/guides/market-export) is not enabled for this merchant. |
 | 2006 | `EXPORT_NOT_READY` | 503 | The market export build for your price tier is not there yet (for example, just after a new epoch). Retry shortly. |
 | 2008 | `POOL_NOT_READY` | 503 | Redis access to the market pool is not available yet. Retry later. |
@@ -226,7 +216,6 @@ Self-hosted crypto deposit/withdrawal/transfer (EVM, Tron, Solana).
 | 2021 | `PRICE_BELOW_MINIMUM` | 422 | Quick-buy `maxPrice` below current minimum listing price. |
 | 2022 | `TRADEURL_REQUIRED` | 422 | Sub-user has no primary Steam trade URL set. |
 | 2030 | `PURCHASE_FAILED` | 502 | Marketplace partner rejected the purchase. |
-| 2031 | `PURCHASE_RETRY_TIMEOUT` | 504 | Purchase retried but never settled. |
 | 2032 | `CALLBACK_INVALID` | 401 | Marketplace callback signature failed. |
 | 2040 | `TRADE_NOT_CANCELLABLE` | 409 | Trade not in a cancellable state. |
 | 2041 | `TRADE_CANCEL_TOO_SOON` | 422 | Order must be at least 30 minutes old to cancel. |
