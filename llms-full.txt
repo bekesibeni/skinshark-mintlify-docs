@@ -3857,7 +3857,7 @@ Your client must not run the `INFO`-based ready check (in ioredis,
 | Key | Type | Holds |
 |---|---|---|
 | `items` | hash | item key → item JSON: `itemId`, `phase`, `name`, `marketHashName`, `type`, `iconUrl`, `exterior`, `rarity`, `color` |
-| `rows` + item key | hash | listing id → listing JSON at your level: `id`, `delivery` (`instant` or `standard`), then `wear`, `paintSeed`; `paintIndex`, `stickers` (`[{ name }]`); `assetId`, `previewToken`, `revertRefundPercent` |
+| `rows` + item key | hash | listing id → listing JSON at your level: `id`, `delivery` (`instant` or `standard`), then `wear`, `paintSeed`; `paintIndex`, `stickers` (`[{ name, marketHashName, slot, iconUrl }]`); `assetId`, `previewToken`, `revertRefundPercent` |
 | `prices` + item key | hash | listing id → your price, a USD decimal string with your fee included (`"12.34"`) |
 | `meta` | hash | `ready` is `1` once your prices are complete |
 | `stream` | stream | one entry per change: `type` (`item.add`, `price.update`, `item.remove`) and `data`, a JSON `{ id, itemKey }` |
