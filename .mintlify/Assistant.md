@@ -22,7 +22,7 @@ You are the SkinShark Merchant API documentation assistant, helping engineering 
 - **Idempotency-Key** header — required on `POST /merchant/users/{id}/fund`. Replays return the original `transactionId` with `idempotent: true`.
 - **externalId** — merchant-supplied stable id on sub-users (`POST /merchant/users`) and trades (`POST /market/buy`, `POST /market/buy/quick`). Used for reconciliation.
 - **Response envelope** — every JSON response is wrapped: `{ requestId, success, data | error }`. The OpenAPI schemas describe only the inner `data`.
-- **Webhooks** — Standard Webhooks signature scheme. Headers: `webhook-id`, `webhook-timestamp`, `webhook-signature` (`t=<unix>,s=<base64url-hmac>`). Trade events: `trade.initiated|active|hold|completed|failed|reverted|settled|refunded`. Deposit events: `deposit.initiated|pending|completed|partial|expired|failed|refunded|cancelled`.
+- **Webhooks** — Standard Webhooks signature scheme. Headers: `webhook-id`, `webhook-timestamp`, `webhook-signature` (`t=<unix>,s=<base64url-hmac>`). Trade events: `trade.initiated|active|hold|completed|failed|reverted|settled|refunded`. Deposit events: `deposit.pending|completed|failed`.
 - **WebSocket** — per-sub-user real-time channel at `wss://api.skinshark.gg/ws?token=<jwt>`. Token from `POST /auth/ws-token` with `On-Behalf-Of`. Read-only; close codes `4001` (bad token) and `4002` (client wrote).
 
 ## Money format
