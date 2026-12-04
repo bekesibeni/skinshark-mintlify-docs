@@ -3482,7 +3482,7 @@ The levels are cumulative:
 |---|---|
 | `minimal` | `id`, `itemId`, `name`, `phase`, `price`, `instant`, `wear`, `seed` |
 | `extended` | + `paintIndex`, `stickers` |
-| `full` | + `assetId`, `inspect`, `revertRefundPercent` |
+| `full` | + `assetId`, `inspect`, `revertRefundPercent`, `sellerSteamId` |
 
 Both surfaces authenticate as the merchant itself. `On-Behalf-Of` is
 refused with `403 FORBIDDEN`, and an account without the entitlement gets
@@ -3535,7 +3535,7 @@ a whole listing at your level, so there is nothing to join. The links expire at
 A line at `full`:
 
 ```json
-{ "id": "0190f4c2-8a1e-7c3b-9f0d-2b6e4a1c7d90", "itemId": "a3f09c1d5e7b2468", "name": "★ Karambit | Doppler (Factory New)", "phase": "Phase 2", "price": "1243.50", "instant": true, "wear": 0.0213, "seed": 412, "paintIndex": 419, "stickers": ["Crown (Foil)"], "assetId": "41234567890", "inspect": "00180020…", "revertRefundPercent": 70 }
+{ "id": "0190f4c2-8a1e-7c3b-9f0d-2b6e4a1c7d90", "itemId": "a3f09c1d5e7b2468", "name": "★ Karambit | Doppler (Factory New)", "phase": "Phase 2", "price": "1243.50", "instant": true, "wear": 0.0213, "seed": 412, "paintIndex": 419, "stickers": ["Crown (Foil)"], "assetId": "41234567890", "inspect": "00180020…", "revertRefundPercent": 70, "sellerSteamId": "76561198123455789" }
 ```
 
 The same listing at `minimal`:
@@ -3559,6 +3559,7 @@ The same listing at `minimal`:
 | `assetId` | `full` | string | Steam asset id |
 | `inspect` | `full` | string | Hex inspect token |
 | `revertRefundPercent` | `full` | integer | Share of the price returned if the buyer reverts the trade, 0–100 |
+| `sellerSteamId` | `full` | string | SteamID64 of the account holding the item, where the source names it |
 
 A detail field (`wear` onward) is absent when it does not apply to the item.
 
@@ -3857,7 +3858,7 @@ Your client must not run the `INFO`-based ready check (in ioredis,
 | Key | Type | Holds |
 |---|---|---|
 | `items` | hash | item key → item JSON: `itemId`, `phase`, `name`, `marketHashName`, `type`, `iconUrl`, `exterior`, `rarity`, `color` |
-| `rows` + item key | hash | listing id → listing JSON at your level: `id`, `delivery` (`instant` or `standard`), then `wear`, `paintSeed`; `paintIndex`, `stickers` (`[{ name, marketHashName, slot, iconUrl }]`); `assetId`, `previewToken`, `revertRefundPercent` |
+| `rows` + item key | hash | listing id → listing JSON at your level: `id`, `delivery` (`instant` or `standard`), then `wear`, `paintSeed`; `paintIndex`, `stickers` (`[{ name, marketHashName, slot, iconUrl }]`); `assetId`, `previewToken`, `revertRefundPercent`, `sellerSteamId` |
 | `prices` + item key | hash | listing id → your price, a USD decimal string with your fee included (`"12.34"`) |
 | `meta` | hash | `ready` is `1` once your prices are complete |
 | `stream` | stream | one entry per change: `type` (`item.add`, `price.update`, `item.remove`) and `data`, a JSON `{ id, itemKey }` |
