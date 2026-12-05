@@ -142,8 +142,10 @@ Content-Type: application/json
   "chain": "ethereum",
   "token": "USDC",
   "amountCents": "100000",
+  "feeFrom": "balance",
   "liveFeeUsdCents": "247",
   "liveTotalDebitCents": "100247",
+  "liveReceiveCents": "100000",
   "stats24h": {
     "minFeeUsdCents": "92",
     "p25FeeUsdCents": "139",
@@ -157,6 +159,29 @@ Content-Type: application/json
 
 The `stats24h` block lets you decide whether *now* is a cheap moment vs
 typical. Quote is advisory — no state mutated.
+
+### Passing the fee on to the recipient
+
+By default the fee is debited from your custody on top of `amountCents`.
+Send `"feeFrom": "amount"` (on the quote and the withdraw alike) to take it
+out of `amountCents` instead: the destination receives `amountCents − fee`
+and your custody is debited exactly `amountCents`, whatever gas costs.
+
+```json
+{
+  "amountCents": "100000",
+  "feeFrom": "amount",
+  "liveFeeUsdCents": "247",
+  "liveTotalDebitCents": "100000",
+  "liveReceiveCents": "99753"
+}
+```
+
+Show `liveReceiveCents` to your user. The withdrawal's `amountCents` (in the
+response, the approval callback and every event) is then the amount sent,
+`99753` here, with `feeCents` beside it: when you check an approval, compare
+`amountCents + feeCents` to what you asked for. A fee that takes the whole
+amount quotes `liveReceiveCents: "0"` and a withdraw is refused with `1830`.
 
 ### Submit the withdrawal
 
@@ -185,10 +210,11 @@ Content-Type: application/json
 |---|---|
 | `chain`, `token` | The bucket you're drawing from. Must match a sidecar row with enough balance. |
 | `destination` | An address in the chain's own format: `0x…` on EVM, `T…` on Tron, a wallet on Solana (a Solana token account is refused). Cannot be one of your own deposit addresses or ours. |
-| `amountCents` | USD cents to send to `destination`. Fee is added on top. |
+| `amountCents` | USD cents. Sent to `destination` with the fee added on top, or, with `feeFrom: "amount"`, debited with the fee taken out of it. |
 | `externalId` | **Required.** Your idempotency key. Must be unique per merchant. We echo this back in the approval callback so you can match against your records. |
 | `forSubUser` | **Optional label.** Sub-user UUID or your `externalId` for them. Funds always come from your merchant custody — this just tags the withdrawal for your audit/reporting. |
 | `maxFeeUsdCents` | **Optional cap.** If live fee exceeds this, returns `1821` and nothing happens. |
+| `feeFrom` | **Optional.** `"balance"` (default): the fee is debited on top. `"amount"`: the fee comes out of `amountCents`. |
 
 Response:
 
@@ -344,6 +370,8 @@ you supplied at create).
   is touched. Per-(chain, token) sidecar gating; no draws from other chains.
 - **Live fee exceeds your `maxFeeUsdCents`.** Returns `1821`. Nothing locked,
   no callback fired. Submit again when gas drops.
+- **Fee takes the whole amount** (`feeFrom: "amount"`). Returns `1830`.
+  Nothing locked, no callback fired.
 - **Duplicate `externalId`.** Returns `1824`. Pick a new value. Idempotency
   on this key is by design — re-submitting the same `externalId` is **not**
   retried, it's rejected so you can detect bugs in your dispatcher.

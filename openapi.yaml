@@ -691,7 +691,23 @@ components:
         amountCents:
           type: string
           pattern: '^\d+$'
-          description: USD cents the destination should receive, bigint as decimal string.
+          description: |
+            USD cents, bigint as decimal string. With `feeFrom: balance` the destination
+            receives this; with `feeFrom: amount` it is what the custody is debited.
+        feeFrom: { $ref: '#/components/schemas/PayoutFeeFrom' }
+
+    PayoutFeeFrom:
+      type: string
+      enum: [balance, amount]
+      default: balance
+      description: |
+        Who pays the network fee.
+        - `balance` (default): the fee is debited from the payout custody on top of
+          `amountCents`; the destination receives `amountCents`.
+        - `amount`: the fee comes out of `amountCents`; the destination receives
+          `amountCents − fee` and the custody is debited `amountCents`. Use it to pass the
+          network fee on to the recipient. A fee that takes the whole amount is refused
+          with `1830`.
 
     PayoutQuoteStats24h:
       type: object
@@ -710,11 +726,12 @@ components:
 
     PayoutQuoteResponse:
       type: object
-      required: [chain, token, amountCents, liveFeeUsdCents, liveTotalDebitCents, stats24h, computedAt]
+      required: [chain, token, amountCents, feeFrom, liveFeeUsdCents, liveTotalDebitCents, liveReceiveCents, stats24h, computedAt]
       properties:
         chain: { type: string }
         token: { type: string }
         amountCents: { type: string }
+        feeFrom: { $ref: '#/components/schemas/PayoutFeeFrom' }
         liveFeeUsdCents:
           type: string
           description: |
@@ -722,7 +739,16 @@ components:
             Solana. Tron charges a flat fee, waived from $10,000.
         liveTotalDebitCents:
           type: string
-          description: '`amountCents + liveFeeUsdCents` — what would be deducted from the payout custody if the partner submitted now.'
+          description: |
+            What would be deducted from the payout custody if the partner submitted now:
+            `amountCents + liveFeeUsdCents` with `feeFrom: balance`, `amountCents` with
+            `feeFrom: amount`.
+        liveReceiveCents:
+          type: string
+          description: |
+            What the destination would receive if the partner submitted now: `amountCents`
+            with `feeFrom: balance`, `amountCents − liveFeeUsdCents` with `feeFrom: amount`.
+            `"0"` when the fee takes the whole amount (a withdraw would be refused with `1830`).
         stats24h: { $ref: '#/components/schemas/PayoutQuoteStats24h' }
         computedAt: { type: string, format: date-time }
 
@@ -744,7 +770,12 @@ components:
         amountCents:
           type: string
           pattern: '^\d+$'
-          description: USD cents to send to the destination. Fee is added on top and debited together.
+          description: |
+            USD cents. With `feeFrom: balance` (default) this is sent to the destination and the
+            fee is debited on top. With `feeFrom: amount` the fee is taken out of it: the
+            destination receives `amountCents − fee`, the custody is debited `amountCents`, and
+            the withdrawal's `amountCents` (response, approval callback, events) is the amount
+            sent, with `feeCents` beside it.
         externalId:
           type: string
           minLength: 1
@@ -767,6 +798,8 @@ components:
           description: |
             Optional fee cap. If the live fee at submission exceeds this cap, the request is
             rejected with `1821` and no state is mutated. Useful for declining high-gas moments.
+            Applies to the fee alike under either `feeFrom`.
+        feeFrom: { $ref: '#/components/schemas/PayoutFeeFrom' }
 
     PayoutWithdrawResponse:
       type: object
@@ -2879,8 +2912,10 @@ paths:
 
         Flow:
         1. Live fee computed; rejected with `1821` if `maxFeeUsdCents` is set and the live
-           fee exceeds it. No state mutated.
+           fee exceeds it, and with `1830` if `feeFrom: amount` and the fee takes the whole
+           amount. No state mutated.
         2. Atomic transaction: sidecar decremented by `amountCents + liveFeeUsdCents`
+           (`amountCents` alone with `feeFrom: amount`)
            (rejected with `1822` if insufficient), `payout_withdraw_lock` ledger posting,
            withdrawal row created in `pending_callback`.
         3. Synchronous **approval call**: a signed POST of type
@@ -2929,12 +2964,15 @@ paths:
               is the zero address, one of ours, one of the merchant's own deposit addresses, or
               a Solana token account instead of a wallet.
             - `1821 CRYPTO_PAYOUT_FEE_EXCEEDS_MAX` — live fee > `maxFeeUsdCents`.
-            - `1822 CRYPTO_PAYOUT_INSUFFICIENT_BALANCE` — sidecar < `amountCents + fee`.
+            - `1822 CRYPTO_PAYOUT_INSUFFICIENT_BALANCE` — sidecar < `amountCents + fee`
+              (`amountCents` with `feeFrom: amount`).
             - `1823 CRYPTO_PAYOUT_NO_CALLBACK_URL` — no active `CallbackUrl` registered.
             - `1825 CRYPTO_PAYOUT_INVALID_SUBUSER` — `forSubUser` doesn't resolve to a
               sub-user of the calling merchant.
             - `1827 CRYPTO_PAYOUT_NO_SIGNING_KEY` — a webhook signing secret must be
               provisioned before requesting payouts (the approval call must be signable).
+            - `1830 CRYPTO_PAYOUT_FEE_EXCEEDS_AMOUNT` — `feeFrom: amount` and the fee is not
+              less than `amountCents`.
         '503':
           description: |
             `1826 CRYPTO_PAYOUT_FEE_UNAVAILABLE` — the gas/price oracle is down on a

@@ -165,7 +165,7 @@ Self-hosted crypto deposit/withdrawal/transfer (EVM, Tron, Solana).
 | 1809 | `CRYPTO_WEBHOOK_INVALID` | 401 | Webhook signature bad. |
 | 1829 | `CRYPTO_ADDRESS_LIMIT` | 409 | Your sub-users hold the maximum of open Solana deposit accounts. Idle ones close after a day; retry later. |
 
-## Partner crypto payout custody (1820–1827)
+## Partner crypto payout custody (1820–1827, 1830)
 
 | Code | Key | HTTP | Notes |
 |---|---|---|---|
@@ -177,6 +177,7 @@ Self-hosted crypto deposit/withdrawal/transfer (EVM, Tron, Solana).
 | 1825 | `CRYPTO_PAYOUT_INVALID_SUBUSER` | 422 | `forSubUser` doesn't resolve to a sub-user owned by the calling merchant. The value can be the sub-user's UUID or your `externalId`, but only within your own children. |
 | 1826 | `CRYPTO_PAYOUT_FEE_UNAVAILABLE` | 503 | The gas/price oracle is temporarily down on a fee chain. Fail-closed — retry shortly. |
 | 1827 | `CRYPTO_PAYOUT_NO_SIGNING_KEY` | 422 | A webhook signing secret must be provisioned before requesting payouts, so the approval call can be signed. |
+| 1830 | `CRYPTO_PAYOUT_FEE_EXCEEDS_AMOUNT` | 422 | `feeFrom: "amount"` and the network fee is not less than `amountCents`, so nothing would reach the destination. No state mutated. |
 
 ## Merchant management (1900–1950)
 

@@ -647,10 +647,15 @@ interface PayoutBalancesResponse {
   balances: PayoutCryptoBalance[];
 }
 
+// Who pays the network fee: "balance" (default) debits it on top of amountCents;
+// "amount" takes it out of amountCents, so the destination receives amountCents − fee.
+type PayoutFeeFrom = 'balance' | 'amount';
+
 interface PayoutQuoteBody {
   chain: CryptoChain;
   token: PayoutCryptoToken;
   amountCents: string;              // bigint as decimal string
+  feeFrom?: PayoutFeeFrom;          // default "balance"
 }
 
 // Fees in USD cents, as a payout would be charged.
@@ -667,8 +672,10 @@ interface PayoutQuoteResponse {
   chain: string;
   token: string;
   amountCents: string;
+  feeFrom: PayoutFeeFrom;
   liveFeeUsdCents: string;          // live network gas; "0" on L2s and Solana, flat on Tron
-  liveTotalDebitCents: string;      // amountCents + liveFeeUsdCents
+  liveTotalDebitCents: string;      // leaves custody: amountCents + fee ("balance") or amountCents ("amount")
+  liveReceiveCents: string;         // reaches destination: amountCents ("balance") or amountCents − fee ("amount"), never below "0"
   stats24h: PayoutQuoteStats24h;
   computedAt: string;               // ISO-8601
 }
@@ -681,6 +688,7 @@ interface PayoutWithdrawBody {
   externalId: string;               // your idempotency key, unique per merchant
   forSubUser?: string;              // sub-user UUID OR your externalId for them; label only
   maxFeeUsdCents?: string;          // optional cap; fee > cap ⇒ 1821 (no state change)
+  feeFrom?: PayoutFeeFrom;          // default "balance"; "amount" with fee ≥ amountCents ⇒ 1830
 }
 
 interface PayoutWithdrawResponse {
